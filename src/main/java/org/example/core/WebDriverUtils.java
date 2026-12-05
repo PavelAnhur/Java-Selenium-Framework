@@ -20,13 +20,9 @@ public class WebDriverUtils {
     private static final Logger logger = LoggerFactory.getLogger(WebDriverUtils.class);
     @Autowired
     private WebDriver driver;
-    private WebDriverWait wait;
 
     private WebDriverWait getWait() {
-        if (wait == null) {
-            wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        }
-        return wait;
+        return new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
     public void acceptAlert() {
@@ -50,14 +46,13 @@ public class WebDriverUtils {
         driver.switchTo().defaultContent();
     }
 
-    public void switchToNewWindow() {
-        Set<String> originalWindows = driver.getWindowHandles();
-        int initialWindowCount = originalWindows.size();
-        logger.info("Waiting for a new window to open. Current windows: {}", initialWindowCount);
-        getWait().until(driver -> driver.getWindowHandles().size() > initialWindowCount);
+    public void switchToNewWindow(String originalWindowHandle) {
+        logger.info("Waiting for a new window to open. Original window: {}", originalWindowHandle);
+        getWait().until(driver -> driver.getWindowHandles().size() > 1);
+
         Set<String> allWindows = driver.getWindowHandles();
         for (String window : allWindows) {
-            if (!originalWindows.contains(window)) {
+            if (!window.equals(originalWindowHandle)) {
                 driver.switchTo().window(window);
                 logger.info("Switched to new window: {}", window);
                 return;

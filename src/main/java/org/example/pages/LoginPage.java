@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class LoginPage extends BasePage {
 
-    private final String PAGE_URL = "https://the-internet.herokuapp.com/login";
+    private static final String PAGE_URL = "https://the-internet.herokuapp.com/login";
     private final By usernameInput = By.id("username");
     private final By passwordInput = By.id("password");
     private final By loginButton = By.cssSelector("button[type='submit']");

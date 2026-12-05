@@ -7,4 +7,10 @@
         </classes>
     </test>
 
+    <test name="WebDriverUtils Tests">
+        <classes>
+            <class name="org.example.tests.WebDriverUtilsTests"/>
+        </classes>
+    </test>
+
 </suite>

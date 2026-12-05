@@ -10,7 +10,6 @@ import org.testng.ITestListener;
 import org.testng.ITestResult;
 
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -40,7 +39,7 @@ public class TestListener implements ITestListener {
             File srcFile = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
             Files.copy(srcFile.toPath(), screenshotPath);
             logger.info("Screenshot saved as: {}", screenshotPath.toAbsolutePath());
-        } catch (IOException e) {
+        } catch (Exception e) {
             logger.error("Failed to take a screenshot", e);
         }
     }
