@@ -1,15 +1,14 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 <suite name="Selenium Framework Suite" parallel="methods" thread-count="2" verbose="1">
 
-    <test name="Login Tests">
+    <test name="All Tests">
         <classes>
             <class name="org.example.tests.LoginTests"/>
-        </classes>
-    </test>
-
-    <test name="WebDriverUtils Tests">
-        <classes>
-            <class name="org.example.tests.WebDriverUtilsTests"/>
+            <class name="org.example.tests.FileUploadTests"/>
+            <class name="org.example.tests.IFrameTests"/>
+            <class name="org.example.tests.JavaScriptAlertsTests"/>
+            <class name="org.example.tests.WindowsTests"/>
+            <class name="org.example.tests.CheckBoxesTests"/>
         </classes>
     </test>
 

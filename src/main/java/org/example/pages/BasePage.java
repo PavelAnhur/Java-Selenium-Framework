@@ -13,6 +13,7 @@ import java.time.Duration;
 
 public abstract class BasePage {
 
+    protected static final String BASE_URL = "https://the-internet.herokuapp.com";
     private static final int DEFAULT_TIMEOUT = 10;
     protected final Logger logger = LoggerFactory.getLogger(this.getClass());
     @Autowired

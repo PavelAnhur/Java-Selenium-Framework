@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class LoginPage extends BasePage {
 
-    private static final String PAGE_URL = "https://the-internet.herokuapp.com/login";
     private final By usernameInput = By.id("username");
     private final By passwordInput = By.id("password");
     private final By loginButton = By.cssSelector("button[type='submit']");
@@ -14,7 +13,7 @@ public class LoginPage extends BasePage {
 
     public void open() {
         logger.info("Opening Login Page");
-        driver.get(PAGE_URL);
+        driver.get(BASE_URL + "/login");
     }
 
     public void login(String username, String password) {
@@ -30,6 +29,7 @@ public class LoginPage extends BasePage {
     }
 
     public boolean isLoginButtonDisplayed() {
+        logger.info("Checking if login button is displayed");
         return isElementDisplayed(loginButton);
     }
 }
