@@ -10,6 +10,10 @@ public class WebDriverFactory {
 
     public static WebDriver createDriver(Browser browser) {
         WebDriver driver = switch (browser) {
+            case CHROME -> {
+                WebDriverManager.chromedriver().setup();
+                yield new ChromeDriver();
+            }
             case FIREFOX -> {
                 WebDriverManager.firefoxdriver().setup();
                 yield new FirefoxDriver();
@@ -17,10 +21,6 @@ public class WebDriverFactory {
             case EDGE -> {
                 WebDriverManager.edgedriver().setup();
                 yield new EdgeDriver();
-            }
-            default -> {
-                WebDriverManager.chromedriver().setup();
-                yield new ChromeDriver();
             }
         };
         driver.manage().window().maximize();
