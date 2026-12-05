@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.context.support.SimpleThreadScope;
+import org.springframework.core.io.ClassPathResource;
 
 @Configuration
 @ComponentScan(basePackages = "org.example")
@@ -26,12 +27,15 @@ public class SpringConfig {
 
     @Bean
     public static PropertySourcesPlaceholderConfigurer propertyConfigurer() {
-        return new PropertySourcesPlaceholderConfigurer();
+        PropertySourcesPlaceholderConfigurer configurer = new PropertySourcesPlaceholderConfigurer();
+        configurer.setLocation(new ClassPathResource("config.properties"));
+        configurer.setIgnoreResourceNotFound(true);
+        return configurer;
     }
 
     @Bean
     @Scope(value = "thread", proxyMode = ScopedProxyMode.TARGET_CLASS)
-    public WebDriver webDriver(@Value("${browser:CHROME}") Browser browser) {
-        return WebDriverFactory.createDriver(browser);
+    public WebDriver webDriver(@Value("${browser:CHROME}") String browser) {
+        return WebDriverFactory.createDriver(Browser.fromString(browser));
     }
 }
