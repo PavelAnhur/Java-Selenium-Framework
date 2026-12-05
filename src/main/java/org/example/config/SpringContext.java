@@ -9,10 +9,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class SpringContext implements ApplicationContextAware {
 
-    private static ApplicationContext context;
+    private static volatile ApplicationContext context;
 
     public static <T> T getBean(Class<T> beanClass) {
-        return context.getBean(beanClass);
+        ApplicationContext currentContext = context;
+        if (null == currentContext) {
+            throw new IllegalStateException(
+                    "ApplicationContext has not been initialized yet. "
+                            + "Ensure SpringContext is registered as a Spring bean and the context has started.");
+        }
+        return currentContext.getBean(beanClass);
     }
 
     @Override
