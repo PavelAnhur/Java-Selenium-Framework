@@ -1,0 +1,19 @@
+<configuration>
+    <!-- Console Appender to print logs to the terminal -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Suppress noisy HTTP wire logs and Selenium internal logs -->
+    <logger name="org.apache.hc" level="WARN"/>
+    <logger name="io.github.bonigarcia" level="INFO"/>
+    <logger name="org.openqa.selenium" level="INFO"/>
+    <logger name="org.springframework" level="INFO"/>
+
+    <!-- Set the default logging level for our framework to INFO -->
+    <root level="INFO">
+        <appender-ref ref="STDOUT" />
+    </root>
+</configuration>

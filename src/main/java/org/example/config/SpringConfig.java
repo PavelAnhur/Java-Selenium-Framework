@@ -1,0 +1,37 @@
+package org.example.config;
+
+import org.example.core.Browser;
+import org.example.core.WebDriverFactory;
+import org.openqa.selenium.WebDriver;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.config.CustomScopeConfigurer;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Scope;
+import org.springframework.context.annotation.ScopedProxyMode;
+import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
+import org.springframework.context.support.SimpleThreadScope;
+
+@Configuration
+@ComponentScan(basePackages = "org.example")
+public class SpringConfig {
+
+    @Bean
+    public static CustomScopeConfigurer threadScope() {
+        CustomScopeConfigurer configurer = new CustomScopeConfigurer();
+        configurer.addScope("thread", new SimpleThreadScope());
+        return configurer;
+    }
+
+    @Bean
+    public static PropertySourcesPlaceholderConfigurer propertyConfigurer() {
+        return new PropertySourcesPlaceholderConfigurer();
+    }
+
+    @Bean
+    @Scope(value = "thread", proxyMode = ScopedProxyMode.TARGET_CLASS)
+    public WebDriver webDriver(@Value("${browser:CHROME}") Browser browser) {
+        return WebDriverFactory.createDriver(browser);
+    }
+}
