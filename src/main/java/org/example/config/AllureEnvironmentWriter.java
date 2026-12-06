@@ -2,6 +2,7 @@ package org.example.config;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -22,9 +23,13 @@ import java.util.Properties;
  * (OS, Java version). Because the file is generated at runtime, it always
  * reflects the configuration actually used for the run, which keeps it correct
  * across local machines and CI without any manual maintenance.</p>
+ *
+ * <p>The file is generated automatically once the Spring context is
+ * initialized (see {@link #afterPropertiesSet()}), so no explicit call from the
+ * test code is required.</p>
  */
 @Component
-public class AllureEnvironmentWriter {
+public class AllureEnvironmentWriter implements InitializingBean {
 
     private static final Logger logger = LoggerFactory.getLogger(AllureEnvironmentWriter.class);
     private static final String RESULTS_DIRECTORY = "target/allure-results";
@@ -34,6 +39,11 @@ public class AllureEnvironmentWriter {
     @Autowired
     public AllureEnvironmentWriter(TestProperties testProperties) {
         this.testProperties = testProperties;
+    }
+
+    @Override
+    public void afterPropertiesSet() {
+        write();
     }
 
     public void write() {
