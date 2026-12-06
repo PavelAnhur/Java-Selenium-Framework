@@ -13,7 +13,7 @@ public class LoginPage extends BasePage {
 
     public void open() {
         logger.info("Opening Login Page");
-        driver.get(BASE_URL + "/login");
+        driver.get(getBaseUrl() + "/login");
     }
 
     public void login(String username, String password) {

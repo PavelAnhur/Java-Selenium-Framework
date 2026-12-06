@@ -19,7 +19,7 @@ public class FileUploadPage extends BasePage {
 
     public void open() {
         logger.info("Opening File Upload Page");
-        driver.get(BASE_URL + "/upload");
+        driver.get(getBaseUrl() + "/upload");
     }
 
     public void uploadFile(Path filePath) {

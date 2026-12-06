@@ -1,5 +1,6 @@
 package org.example.pages;
 
+import org.example.config.TestProperties;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -13,16 +14,20 @@ import java.time.Duration;
 
 public abstract class BasePage {
 
-    protected static final String BASE_URL = "https://the-internet.herokuapp.com";
-    private static final int DEFAULT_TIMEOUT = 10;
     protected final Logger logger = LoggerFactory.getLogger(this.getClass());
     @Autowired
     protected WebDriver driver;
+    @Autowired
+    protected TestProperties testProperties;
     protected WebDriverWait wait;
+
+    protected String getBaseUrl() {
+        return testProperties.getBaseUrl();
+    }
 
     protected WebDriverWait getWait() {
         if (wait == null) {
-            wait = new WebDriverWait(driver, Duration.ofSeconds(DEFAULT_TIMEOUT));
+            wait = new WebDriverWait(driver, Duration.ofSeconds(testProperties.getDefaultTimeout()));
         }
         return wait;
     }

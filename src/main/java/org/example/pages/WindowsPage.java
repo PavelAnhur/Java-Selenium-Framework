@@ -16,7 +16,7 @@ public class WindowsPage extends BasePage {
 
     public WindowsPage open() {
         logger.info("Opening Windows Page");
-        driver.get(BASE_URL + "/windows");
+        driver.get(getBaseUrl() + "/windows");
         return this;
     }
 

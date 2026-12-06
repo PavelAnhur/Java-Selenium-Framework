@@ -1,0 +1,34 @@
+package org.example.config;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+/**
+ * Central holder for environment-dependent test configuration.
+ *
+ * <p>Values are resolved from {@code config.properties} and can be overridden
+ * by JVM system properties (e.g. {@code -DbaseUrl=...}) or OS environment
+ * variables, which take precedence over the properties file. The inline
+ * defaults in the {@code @Value} expressions are the last-resort fallback.</p>
+ */
+@Component
+public class TestProperties {
+
+    private final String baseUrl;
+    private final int defaultTimeout;
+
+    public TestProperties(
+            @Value("${baseUrl:https://the-internet.herokuapp.com}") String baseUrl,
+            @Value("${defaultTimeout:10}") int defaultTimeout) {
+        this.baseUrl = baseUrl;
+        this.defaultTimeout = defaultTimeout;
+    }
+
+    public String getBaseUrl() {
+        return baseUrl;
+    }
+
+    public int getDefaultTimeout() {
+        return defaultTimeout;
+    }
+}

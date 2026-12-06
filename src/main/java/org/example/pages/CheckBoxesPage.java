@@ -15,7 +15,7 @@ public class CheckBoxesPage extends BasePage {
 
     public CheckBoxesPage open() {
         logger.info("Opening Checkboxes Page");
-        driver.get(BASE_URL + "/checkboxes");
+        driver.get(getBaseUrl() + "/checkboxes");
         return this;
     }
 

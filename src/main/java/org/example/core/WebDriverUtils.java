@@ -49,7 +49,6 @@ public class WebDriverUtils {
     public void switchToNewWindow(String originalWindowHandle) {
         logger.info("Waiting for a new window to open. Original window: {}", originalWindowHandle);
         getWait().until(driver -> driver.getWindowHandles().size() > 1);
-
         Set<String> allWindows = driver.getWindowHandles();
         for (String window : allWindows) {
             if (!window.equals(originalWindowHandle)) {

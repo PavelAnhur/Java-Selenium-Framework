@@ -16,7 +16,7 @@ public class IFramePage extends BasePage {
 
     public IFramePage open() {
         logger.info("Opening Frame Page");
-        driver.get(BASE_URL + "/iframe");
+        driver.get(getBaseUrl() + "/iframe");
         return this;
     }
 

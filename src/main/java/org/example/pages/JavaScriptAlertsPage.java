@@ -17,7 +17,7 @@ public class JavaScriptAlertsPage extends BasePage {
 
     public JavaScriptAlertsPage open() {
         logger.info("Opening JavaScript Alerts Page");
-        driver.get(BASE_URL + "/javascript_alerts");
+        driver.get(getBaseUrl() + "/javascript_alerts");
         return this;
     }
 
