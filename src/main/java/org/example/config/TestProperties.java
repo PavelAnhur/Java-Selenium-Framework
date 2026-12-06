@@ -14,14 +14,21 @@ import org.springframework.stereotype.Component;
 @Component
 public class TestProperties {
 
+    private final String browser;
     private final String baseUrl;
     private final int defaultTimeout;
 
     public TestProperties(
+            @Value("${browser:CHROME}") String browser,
             @Value("${baseUrl:https://the-internet.herokuapp.com}") String baseUrl,
             @Value("${defaultTimeout:10}") int defaultTimeout) {
+        this.browser = browser;
         this.baseUrl = baseUrl;
         this.defaultTimeout = defaultTimeout;
+    }
+
+    public String getBrowser() {
+        return browser;
     }
 
     public String getBaseUrl() {

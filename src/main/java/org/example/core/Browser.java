@@ -8,7 +8,7 @@ public enum Browser {
     EDGE;
 
     public static Browser fromString(String value) {
-        if (value == null || value.isBlank()) {
+        if (null == value || value.isBlank()) {
             return CHROME;
         }
         String normalized = value.trim();

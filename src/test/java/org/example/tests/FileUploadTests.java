@@ -1,5 +1,10 @@
 package org.example.tests;
 
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import org.example.pages.FileUploadPage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.testng.annotations.BeforeMethod;
@@ -11,6 +16,8 @@ import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Epic("The Internet")
+@Feature("File Upload")
 public class FileUploadTests extends BaseTest {
 
     @Autowired
@@ -22,6 +29,8 @@ public class FileUploadTests extends BaseTest {
     }
 
     @Test(groups = {"utils", "upload"})
+    @Story("Uploading a file displays the uploaded file name")
+    @Severity(SeverityLevel.NORMAL)
     public void uploadFileUploadsGivenFile() throws IOException {
         Path tempFile = Files.createTempFile("upload-", ".txt");
         Files.writeString(tempFile, "hello from FileUpload test");

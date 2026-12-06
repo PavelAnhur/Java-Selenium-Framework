@@ -43,6 +43,11 @@ out/
 test-output/
 screenshots/
 
+# Allure (results are normally under target/, listed here in case the
+# output directory is changed to a top-level path)
+allure-results/
+allure-report/
+
 # Environment variables / local configs (never commit secrets!)
 .env
 local.properties
@@ -62,3 +67,4 @@ Desktop.ini
 /.aider.tags.cache.v4/cache.db
 /.aider.tags.cache.v4/cache.db-shm
 /.aider.tags.cache.v4/cache.db-wal
+/.allure

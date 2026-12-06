@@ -1,5 +1,10 @@
 package org.example.tests;
 
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import org.example.data.LoginDataProvider;
 import org.example.pages.LoginPage;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +15,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.example.data.LoginDataProvider.VALID_PASSWORD;
 import static org.example.data.LoginDataProvider.VALID_USERNAME;
 
+@Epic("The Internet")
+@Feature("Login")
 public class LoginTests extends BaseTest {
 
     @Autowired
@@ -21,6 +28,8 @@ public class LoginTests extends BaseTest {
     }
 
     @Test(groups = {"smoke", "login"})
+    @Story("Login page is displayed")
+    @Severity(SeverityLevel.NORMAL)
     public void loginPageIsDisplayed() {
         assertThat(loginPage.isLoginButtonDisplayed())
                 .as("Login button should be visible on the login page")
@@ -28,6 +37,8 @@ public class LoginTests extends BaseTest {
     }
 
     @Test(groups = {"smoke", "login"})
+    @Story("Successful login shows a success message")
+    @Severity(SeverityLevel.CRITICAL)
     public void successfulLoginShowsSuccessMessage() {
         loginPage.login(VALID_USERNAME, VALID_PASSWORD);
         assertThat(loginPage.getFlashMessage())
@@ -36,6 +47,8 @@ public class LoginTests extends BaseTest {
     }
 
     @Test(dataProvider = "invalidCredentials", dataProviderClass = LoginDataProvider.class, groups = {"login"})
+    @Story("Failed login shows an error message")
+    @Severity(SeverityLevel.NORMAL)
     public void failedLoginShowsErrorMessage(String username, String password, String expectedMessage) {
         loginPage.login(username, password);
         assertThat(loginPage.getFlashMessage())

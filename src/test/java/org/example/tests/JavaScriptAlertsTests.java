@@ -1,5 +1,10 @@
 package org.example.tests;
 
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import org.example.pages.JavaScriptAlertsPage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.testng.annotations.BeforeMethod;
@@ -7,6 +12,8 @@ import org.testng.annotations.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Epic("The Internet")
+@Feature("JavaScript Alerts")
 public class JavaScriptAlertsTests extends BaseTest {
 
     @Autowired
@@ -18,6 +25,8 @@ public class JavaScriptAlertsTests extends BaseTest {
     }
 
     @Test(groups = {"utils", "alerts"})
+    @Story("Accepting a JavaScript alert confirms the action")
+    @Severity(SeverityLevel.NORMAL)
     public void acceptAlertAcceptsJavascriptAlert() {
         javaScriptAlertsPage.clickJsAlert();
         javaScriptAlertsPage.acceptAlert();
@@ -27,6 +36,8 @@ public class JavaScriptAlertsTests extends BaseTest {
     }
 
     @Test(groups = {"utils", "alerts"})
+    @Story("Reading the text of a JavaScript confirm dialog")
+    @Severity(SeverityLevel.MINOR)
     public void getAlertTextReturnsAlertMessage() {
         javaScriptAlertsPage.clickJsConfirm();
         assertThat(javaScriptAlertsPage.getAlertText())

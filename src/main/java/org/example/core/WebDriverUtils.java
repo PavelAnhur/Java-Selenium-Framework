@@ -1,5 +1,6 @@
 package org.example.core;
 
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
@@ -25,27 +26,32 @@ public class WebDriverUtils {
         return new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
+    @Step("Accept alert")
     public void acceptAlert() {
         logger.info("Accepting alert");
         getWait().until(ExpectedConditions.alertIsPresent());
         driver.switchTo().alert().accept();
     }
 
+    @Step("Get alert text")
     public String getAlertText() {
         getWait().until(ExpectedConditions.alertIsPresent());
         return driver.switchTo().alert().getText();
     }
 
+    @Step("Switch to frame by index: {0}")
     public void switchToFrameByIndex(int index) {
         logger.info("Switching to frame by index: {}", index);
         getWait().until(ExpectedConditions.frameToBeAvailableAndSwitchToIt(index));
     }
 
+    @Step("Switch to default content")
     public void switchToDefaultContent() {
         logger.info("Switching to default content");
         driver.switchTo().defaultContent();
     }
 
+    @Step("Switch to new window")
     public void switchToNewWindow(String originalWindowHandle) {
         logger.info("Waiting for a new window to open. Original window: {}", originalWindowHandle);
         getWait().until(driver -> driver.getWindowHandles().size() > 1);
@@ -60,11 +66,13 @@ public class WebDriverUtils {
         throw new RuntimeException("Failed to find a new window to switch to.");
     }
 
+    @Step("Upload file: {1} to element: {0}")
     public void uploadFile(By locator, String filePath) {
         logger.info("Uploading file: {} to element: {}", filePath, locator);
         driver.findElement(locator).sendKeys(filePath);
     }
 
+    @Step("Click element with stale element retry: {0}")
     public void clickWithStaleElementRetry(By locator, int maxRetries) {
         int attempts = 0;
         while (attempts < maxRetries) {

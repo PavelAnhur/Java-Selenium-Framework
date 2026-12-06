@@ -1,5 +1,6 @@
 package org.example.tests;
 
+import io.qameta.allure.Step;
 import org.example.config.SpringConfig;
 import org.example.listeners.TestListener;
 import org.openqa.selenium.WebDriver;
@@ -27,6 +28,7 @@ public abstract class BaseTest extends AbstractTestNGSpringContextTests {
     protected WebDriver driver;
 
     @AfterMethod(alwaysRun = true)
+    @Step("Tear down WebDriver")
     public void tearDown() {
         try {
             if (driver != null) {
