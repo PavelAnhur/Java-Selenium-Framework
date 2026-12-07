@@ -47,6 +47,7 @@ screenshots/
 # output directory is changed to a top-level path)
 allure-results/
 allure-report/
+.allure/
 
 # Environment variables / local configs (never commit secrets!)
 .env
@@ -62,9 +63,4 @@ local.properties
 ehthumbs.db
 Thumbs.db
 Desktop.ini
-/.aider.chat.history.md
-/.aider.input.history
-/.aider.tags.cache.v4/cache.db
-/.aider.tags.cache.v4/cache.db-shm
-/.aider.tags.cache.v4/cache.db-wal
-/.allure
+.aider*
