@@ -19,6 +19,7 @@ Target application under test: [the-internet.herokuapp.com](https://the-internet
 | Assertions | AssertJ 3.26.3 (fluent) |
 | Reporting | Allure 2.29.0 + AspectJ 1.9.22.1 weaver |
 | Logging | SLF4J 2.0.16 + Logback 1.5.12 |
+| Backend verification | Spring JDBC 6.2.2 (`JdbcTemplate`) + embedded H2 2.3.232 |
 
 ## 🎯 Key Features
 
@@ -46,13 +47,26 @@ Target application under test: [the-internet.herokuapp.com](https://the-internet
    page source, current URL. Screenshots are additionally persisted to a local
    `screenshots/` directory. Steps are reported through `@Step` on page methods.
 
-5. **Professional logging**
+5. **Backend state verification with an embedded H2 database**
+   `DbVerifier` wraps a Spring `JdbcTemplate` over an in-memory H2 `DataSource`
+   whose schema is created automatically from `schema.sql`. Tests assert that a
+   successful UI login produces the expected audit-log row — and that a failed
+   login does **not** — proving end-to-end data consistency rather than trusting
+   the UI text alone. The happy path attaches a DB snapshot to the Allure report
+   for immediate visibility of the persisted state.
+
+6. **Defect classification in Allure**
+   `categories.json` splits failures into *Test defects* (flakiness: timeouts,
+   stale elements, missing elements) and *Product defects* (assertion failures),
+   so a red build is triaged at a glance.
+
+7. **Professional logging**
    `logback.xml` suppresses noisy Apache HTTP wire logs while keeping test and
    framework activity readable. No `System.out` anywhere.
 
 ## 🧠 Design Decisions Worth Knowing
 
-These three cost real debugging time and are the interesting part of the framework:
+These cost real debugging time and are the interesting part of the framework:
 
 - **`ScopedProxyMode.TARGET_CLASS` does not guarantee CGLIB.** CGLIB proxies by
   *subclassing*, and `WebDriver` is an interface — so Spring's `DefaultAopProxyFactory`
@@ -77,6 +91,13 @@ These three cost real debugging time and are the interesting part of the framewo
   `@Attachment` attaches nothing — the aspect takes `proceed()`'s result. Attachment
   methods must return `String` or `byte[]`.
 
+- **The DB layer is embedded and in-memory on purpose.** H2 is built from
+  `schema.sql` at context startup, so the verification layer needs no external
+  service and stays hermetic in CI. It is a *stand-in* for a real backend: the
+  tests exercise the same `JdbcTemplate`-based assertions they would against a
+  live database, keeping the UI-to-data consistency check honest without coupling
+  the suite to infrastructure.
+
 Supporting choices: `SimpleThreadScope` has no destruction callbacks, so `BaseTest`
 calls `driver.quit()` explicitly in `@AfterMethod` to avoid zombie browsers; and the
 listener is wrapped in a broad try/catch because **a throwing listener corrupts TestNG
@@ -93,8 +114,9 @@ hid the two bugs above.
 └── src
     ├── main/java/org/example
     │   ├── config/          # SpringConfig, SpringContext, TestProperties,
-    │   │                    # AllureEnvironmentWriter
-    │   ├── core/            # Browser enum, WebDriverFactory, WebDriverUtils
+    │   │                    # AllureEnvironmentWriter (writes environment.properties)
+    │   ├── core/            # Browser enum, WebDriverFactory, WebDriverUtils,
+    │   │                    # DbVerifier
     │   ├── listeners/       # TestListener — failure evidence
     │   └── pages/           # BasePage + LoginPage, WindowsPage, FileUploadPage,
     │                        # IFramePage, JavaScriptAlertsPage, CheckBoxesPage
@@ -102,7 +124,8 @@ hid the two bugs above.
         ├── java/org/example
         │   ├── data/        # LoginDataProvider (TestNG @DataProvider)
         │   └── tests/       # BaseTest + one test class per page area
-        └── resources/       # config.properties, logback.xml, allure.properties
+        └── resources/       # config.properties, logback.xml, allure.properties,
+                             # schema.sql, categories.json
 ```
 
 Generated output is never committed: target/, allure-results/, allure-report/,
@@ -115,8 +138,14 @@ mvn clean test                                  # full suite, parallel
 mvn test "-Dtest=LoginTests"                    # single class (quote args in PowerShell)
 mvn test "-Dtest=LoginTests#methodName"         # single method
 ```
-Browser: defaults to CHROME; override via the browser property
-(CHROME / FIREFOX / EDGE).
+
+Runtime settings live in `src/test/resources/config.properties` and can be overridden
+from the command line without editing the file:
+```bash
+mvn test -Dbrowser=FIREFOX                      # CHROME (default) / FIREFOX / EDGE
+mvn test -DbaseUrl=https://staging.example.com  # point the suite at another environment
+mvn test -DdefaultTimeout=20                    # explicit-wait timeout, in seconds
+```
 
 ## Allure report
 ```bash
@@ -125,10 +154,14 @@ mvn allure:report   # generate static report into target/allure-report
 ```
 `@Step` / `@Attachment` require the AspectJ weaver, configured as a `-javaagent` in
 Surefire's `argLine` — without it the build stays green and the annotations are silent
-no-ops.
+no-ops. Failures are grouped by `categories.json` (test defects vs product defects).
+
+The report's ENVIRONMENT section is populated automatically: `AllureEnvironmentWriter`
+writes `environment.properties` (browser, base URL, timeout, OS, Java version) into the
+results directory when the Spring context starts, so the report always reflects the
+configuration actually used for that run.
 
 ## 📈 Roadmap
-- JDBC utilities for database-state verification after UI actions
 - Consumer-Driven Contract Testing (Pact) for API contracts
 - Dockerized headless execution + CI pipeline publishing Allure reports
 
