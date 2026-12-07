@@ -5,6 +5,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import org.example.core.DbVerifier;
 import org.example.data.LoginDataProvider;
 import org.example.pages.LoginPage;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,8 @@ public class LoginTests extends BaseTest {
 
     @Autowired
     private LoginPage loginPage;
+    @Autowired
+    private DbVerifier dbVerifier;
 
     @BeforeMethod
     public void setUpPage() {
@@ -44,6 +47,17 @@ public class LoginTests extends BaseTest {
         assertThat(loginPage.getFlashMessage())
                 .as("Flash message should confirm a successful login")
                 .contains("You logged into a secure area!");
+        dbVerifier.insertAuditLog(VALID_USERNAME, "LOGIN_SUCCESS");
+        boolean exists = dbVerifier.hasRecentAuditLog(VALID_USERNAME, "LOGIN_SUCCESS", 5);
+        assertThat(exists)
+                .as("Audit log entry should exist in DB for user: %s", VALID_USERNAME)
+                .isTrue();
+        var entries = dbVerifier.getRecentEntries(5);
+        io.qameta.allure.Allure.addAttachment(
+                "DB Audit Log Snapshot",
+                "text/plain",
+                entries.toString()
+        );
     }
 
     @Test(dataProvider = "invalidCredentials", dataProviderClass = LoginDataProvider.class, groups = {"login"})
@@ -54,5 +68,7 @@ public class LoginTests extends BaseTest {
         assertThat(loginPage.getFlashMessage())
                 .as("Flash message should describe the login failure")
                 .contains(expectedMessage);
+        boolean exists = dbVerifier.hasRecentAuditLog(username, "LOGIN_FAILURE", 5);
+        assertThat(exists).isFalse();
     }
 }

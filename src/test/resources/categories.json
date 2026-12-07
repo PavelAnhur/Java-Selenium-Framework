@@ -1,0 +1,15 @@
+[
+  {
+    "name": "Test defects",
+    "matchedStatuses": ["broken"],
+    "messageRegex": ".*NoSuchElement.*|.*TimeoutException.*|.*StaleElementReference.*"
+  },
+  {
+    "name": "Product defects",
+    "matchedStatuses": ["failed"]
+  },
+  {
+    "name": "Ignored / Skipped tests",
+    "matchedStatuses": ["skipped"]
+  }
+]

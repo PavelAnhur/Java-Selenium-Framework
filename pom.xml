@@ -21,6 +21,8 @@
         <spring.version>6.2.2</spring.version>
         <allure.version>2.29.0</allure.version>
         <aspectj.version>1.9.22.1</aspectj.version>
+        <h2.version>2.3.232</h2.version>
+        <spring.jdbc.version>${spring.version}</spring.jdbc.version>
     </properties>
 
     <dependencies>
@@ -94,6 +96,19 @@
             <artifactId>aspectjweaver</artifactId>
             <version>${aspectj.version}</version>
             <scope>test</scope>
+        </dependency>
+        <!-- Spring JDBC for JdbcTemplate / DataSource management -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-jdbc</artifactId>
+            <version>${spring.jdbc.version}</version>
+        </dependency>
+        <!-- H2 In-Memory Database for local DB verification -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>${h2.version}</version>
+            <scope>runtime</scope>
         </dependency>
     </dependencies>
 
