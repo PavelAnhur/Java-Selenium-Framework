@@ -1,4 +1,4 @@
-package org.example.tests;
+package org.example.tests.ui;
 
 import io.qameta.allure.Step;
 import org.example.config.SpringConfig;

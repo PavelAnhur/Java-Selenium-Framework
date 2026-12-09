@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
@@ -23,6 +23,8 @@
         <aspectj.version>1.9.22.1</aspectj.version>
         <h2.version>2.3.232</h2.version>
         <spring.jdbc.version>${spring.version}</spring.jdbc.version>
+        <rest-assured.version>5.4.0</rest-assured.version>
+        <json-schema-validator.version>5.4.0</json-schema-validator.version>
     </properties>
 
     <dependencies>
@@ -76,6 +78,12 @@
             <version>${spring.version}</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+            <version>${spring.version}</version>
+            <scope>test</scope> <!-- Or compile if you use it in main -->
+        </dependency>
         <!-- Allure annotations and API (@Step, @Attachment, Allure.*).
              Compile scope: used by main code (BasePage, TestListener). -->
         <dependency>
@@ -110,6 +118,20 @@
             <version>${h2.version}</version>
             <scope>runtime</scope>
         </dependency>
+        <!-- REST Assured: HTTP Client & DSL for API testing -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <version>${rest-assured.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- JSON Schema Validator: Enforces strict structure (The "Contract") -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${json-schema-validator.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -131,7 +153,9 @@
                 <version>3.5.2</version>
                 <configuration>
                     <!-- AspectJ agent: enables @Step weaving. Without this, @Step is silently ignored. -->
-                    <argLine>-javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"</argLine>
+                    <argLine>
+                        -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
+                    </argLine>
                     <suiteXmlFiles>
                         <suiteXmlFile>testng.xml</suiteXmlFile>
                     </suiteXmlFiles>

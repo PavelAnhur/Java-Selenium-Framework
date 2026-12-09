@@ -21,6 +21,10 @@ public class SpringContext implements ApplicationContextAware {
         return currentContext.getBean(beanClass);
     }
 
+    public static boolean containsBean(String name) {
+        return context.containsBean(name);
+    }
+
     @Override
     public void setApplicationContext(@NonNull ApplicationContext applicationContext) throws BeansException {
         context = applicationContext;

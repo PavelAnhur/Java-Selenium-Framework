@@ -29,7 +29,7 @@ public class TestListener implements ITestListener, IInvokedMethodListener {
     @Override
     public void afterInvocation(IInvokedMethod method, ITestResult result) {
         if (method.isTestMethod() && result.getStatus() == ITestResult.FAILURE) {
-            captureFailureArtifacts(result.getName());
+            captureFailureArtifacts(result);
         }
     }
 
@@ -43,16 +43,34 @@ public class TestListener implements ITestListener, IInvokedMethodListener {
         logger.warn("Test skipped: {}", result.getName());
     }
 
-    private void captureFailureArtifacts(String testName) {
+    private void captureFailureArtifacts(ITestResult result) {
+        String testName = result.getName();
+        WebDriver driver = getDriverIfExists();
+        if (null == driver) {
+            logger.debug("No driver available, skipping UI artifacts for '{}'.", testName);
+            return;
+        }
         try {
-            WebDriver driver = unwrapDriver(SpringContext.getBean(WebDriver.class));
             dismissAlertIfPresent(driver);
             byte[] screenshot = attachScreenshot(driver);
             saveScreenshotToDisk(testName, screenshot);
             attachPageSource(driver);
             attachCurrentUrl(driver);
+        } catch (IOException e) {
+            logger.error("Failed to capture failure artifacts for '{}'", testName, e);
+        }
+    }
+
+    private WebDriver getDriverIfExists() {
+        try {
+            if (!SpringContext.containsBean("webDriver")) {
+                return null;
+            }
+            WebDriver bean = SpringContext.getBean(WebDriver.class);
+            return unwrapDriver(bean);
         } catch (Exception e) {
-            logger.error("Failed to capture failure artifacts", e);
+            logger.trace("Could not retrieve WebDriver: {}", e.getMessage());
+            return null;
         }
     }
 
