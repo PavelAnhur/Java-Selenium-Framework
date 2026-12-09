@@ -1,6 +1,6 @@
 # Java Selenium Test Automation Framework
 
-A parallel-ready UI test automation framework built to enterprise standards, with
+A parallel-ready UI **and** API test automation framework built to enterprise standards, with
 strict separation of concerns: Spring-managed infrastructure, Page Objects owning all
 locators, and tests containing only business intent + assertions.
 
@@ -17,6 +17,8 @@ Target application under test: [the-internet.herokuapp.com](https://the-internet
 | Browser automation | Selenium 4.54.0 + WebDriverManager 5.9.2 |
 | Dependency injection | Spring Framework 6.2.2 (plain Spring, not Boot) |
 | Assertions | AssertJ 3.26.3 (fluent) |
+| API testing | REST Assured 5.4.0 + JSON Schema Validator 5.4.0 |
+| JSON handling | Jackson (JSON serialization/deserialization) |
 | Reporting | Allure 2.29.0 + AspectJ 1.9.22.1 weaver |
 | Logging | SLF4J 2.0.16 + Logback 1.5.12 |
 | Backend verification | Spring JDBC 6.2.2 (`JdbcTemplate`) + embedded H2 2.3.232 |
@@ -46,6 +48,8 @@ Target application under test: [the-internet.herokuapp.com](https://the-internet
    open — captured *before* dismissal, so the report shows *why*), screenshot,
    page source, current URL. Screenshots are additionally persisted to a local
    `screenshots/` directory. Steps are reported through `@Step` on page methods.
+   When no `WebDriver` is present (API tests), screenshot capture is skipped
+   gracefully so a failing API test does not crash the listener.
 
 5. **Backend state verification with an embedded H2 database**
    `DbVerifier` wraps a Spring `JdbcTemplate` over an in-memory H2 `DataSource`
@@ -55,12 +59,27 @@ Target application under test: [the-internet.herokuapp.com](https://the-internet
    the UI text alone. The happy path attaches a DB snapshot to the Allure report
    for immediate visibility of the persisted state.
 
-6. **Defect classification in Allure**
+6. **API contract testing with REST Assured + JSON Schema**
+   `AuthApiContractTests` drives an embedded `HttpServer` mock and validates the
+   response against a JSON Schema (the "contract"), so structural drift in the
+   API is caught independently of exact values. `ApiBaseTest` owns the mock
+   server lifecycle: it starts the server on a random port in `@BeforeMethod`,
+   applies the handlers registered by subclasses via `registerEndpoint`, and
+   stops it in `@AfterMethod`, pointing REST Assured at the resulting base URI.
+   This decouples API tests from Selenium/WebDriver entirely, so they run without
+   a browser. A single `api.mock.enabled` flag switches the suite between the
+   embedded mock and a live API base URL, making the same contract assertions
+   usable against real environments. Mock credentials, URI template, token, and
+   user id are externalized to `config.properties` via Spring `@Value`, so no
+   test data is hardcoded. Hardcoded HTTP headers, status codes, and methods are
+   replaced with constants from the Spring / Apache HTTP Client libraries.
+
+7. **Defect classification in Allure**
    `categories.json` splits failures into *Test defects* (flakiness: timeouts,
    stale elements, missing elements) and *Product defects* (assertion failures),
    so a red build is triaged at a glance.
 
-7. **Professional logging**
+8. **Professional logging**
    `logback.xml` suppresses noisy Apache HTTP wire logs while keeping test and
    framework activity readable. No `System.out` anywhere.
 
@@ -91,6 +110,18 @@ These cost real debugging time and are the interesting part of the framework:
   `@Attachment` attaches nothing — the aspect takes `proceed()`'s result. Attachment
   methods must return `String` or `byte[]`.
 
+- **API tests must be robust when there is no `WebDriver`.** API contract tests never
+  start a browser, so the shared failure listener can find no driver in the Spring
+  context. The listener guards against a missing/absent driver and skips screenshot,
+  page-source, and URL capture instead of throwing — otherwise the first API test
+  failure would corrupt TestNG internals and mask the real assertion error.
+
+- **Pact was evaluated and dropped.** Consumer-driven contract testing via Pact is a
+  poor fit for a pure TestNG (non-JUnit) runner. JSON Schema validation through REST
+  Assured delivers the same structural-contract guarantee — the shape of the payload is
+  enforced — with no additional runner or broker infrastructure, so it is the chosen
+  approach here.
+
 - **The DB layer is embedded and in-memory on purpose.** H2 is built from
   `schema.sql` at context startup, so the verification layer needs no external
   service and stays hermetic in CI. It is a *stand-in* for a real backend: the
@@ -117,13 +148,16 @@ hid the two bugs above.
     │   │                    # AllureEnvironmentWriter (writes environment.properties)
     │   ├── core/            # Browser enum, WebDriverFactory, WebDriverUtils,
     │   │                    # DbVerifier
-    │   ├── listeners/       # TestListener — failure evidence
+    │   ├── listeners/       # TestListener — failure evidence (UI) / safe no-op (API)
     │   └── pages/           # BasePage + LoginPage, WindowsPage, FileUploadPage,
     │                        # IFramePage, JavaScriptAlertsPage, CheckBoxesPage
     └── test
         ├── java/org/example
         │   ├── data/        # LoginDataProvider (TestNG @DataProvider)
-        │   └── tests/       # BaseTest + one test class per page area
+        │   └── tests/
+        │       ├── api/     # ApiBaseTest (embedded HttpServer lifecycle)
+        │       │            # + AuthApiContractTests (REST Assured + JSON Schema)
+        │       └── ui/      # BaseTest + one test class per page area
         └── resources/       # config.properties, logback.xml, allure.properties,
                              # schema.sql, categories.json
 ```
@@ -133,10 +167,13 @@ screenshots/, test-output/.
 
 ## 🚀 How to Run
 Requires Java 21 and Maven. The first run auto-downloads the matching ChromeDriver.
+API tests need no browser at all. Which test classes run is controlled by `testng.xml`
+(the suite is parallel at the method level).
 ```bash
-mvn clean test                                  # full suite, parallel
-mvn test "-Dtest=LoginTests"                    # single class (quote args in PowerShell)
+mvn clean test                                  # full suite (UI + API), parallel
+mvn test "-Dtest=LoginTests"                    # single UI class (quote args in PowerShell)
 mvn test "-Dtest=LoginTests#methodName"         # single method
+mvn test "-Dtest=AuthApiContractTests"          # API contract tests only
 ```
 
 Runtime settings live in `src/test/resources/config.properties` and can be overridden
@@ -145,6 +182,14 @@ from the command line without editing the file:
 mvn test -Dbrowser=FIREFOX                      # CHROME (default) / FIREFOX / EDGE
 mvn test -DbaseUrl=https://staging.example.com  # point the suite at another environment
 mvn test -DdefaultTimeout=20                    # explicit-wait timeout, in seconds
+```
+
+The API layer is configured the same way — mock credentials, URI template, token, and
+user id all come from `config.properties` (`api.mock.uri`, `api.mock.username`,
+`api.mock.password`, `api.mock.token`, `api.mock.userId`), and the suite can be pointed
+at a live API instead of the embedded mock:
+```bash
+mvn test -Dapi.mock.enabled=false -Denv.base.url=https://api.example.com
 ```
 
 ## Allure report
@@ -161,8 +206,15 @@ writes `environment.properties` (browser, base URL, timeout, OS, Java version) i
 results directory when the Spring context starts, so the report always reflects the
 configuration actually used for that run.
 
+## 🔗 End-to-End Verification Flow
+The suite verifies consistency across layers rather than isolated assertions. A UI login
+is checked against persisted backend state (`UI login → H2 audit-log insertion, asserted
+via JdbcTemplate`), and the authentication API is checked against its JSON Schema
+contract on an embedded mock server. Together they show the UI action, the stored data,
+and the API payload shape all agree.
+
 ## 📈 Roadmap
-- Consumer-Driven Contract Testing (Pact) for API contracts
 - Dockerized headless execution + CI pipeline publishing Allure reports
+- Extend JSON Schema contracts to cover error and edge-case payloads
 
 Built with SOLID principles and a bias toward explainable engineering decisions.
