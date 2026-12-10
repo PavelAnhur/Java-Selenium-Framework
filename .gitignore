@@ -42,6 +42,7 @@ out/
 # TestNG & Test Artifacts
 test-output/
 screenshots/
+upload-shared/
 
 # Allure (results are normally under target/, listed here in case the
 # output directory is changed to a top-level path)
