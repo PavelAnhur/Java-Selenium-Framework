@@ -9,18 +9,18 @@ Target application under test: [the-internet.herokuapp.com](https://the-internet
 
 ## 🛠 Tech Stack
 
-| Concern | Choice |
-|---|---|
-| Language | Java 21 LTS |
-| Build | Maven (all versions centralized in `<properties>`) |
-| Test runner | TestNG 7.10.2 — parallel execution via `testng.xml` |
-| Browser automation | Selenium 4.54.0 + WebDriverManager 5.9.2 |
-| Dependency injection | Spring Framework 6.2.2 (plain Spring, not Boot) |
-| Assertions | AssertJ 3.26.3 (fluent) |
-| API testing | REST Assured 5.4.0 + JSON Schema Validator 5.4.0 |
-| JSON handling | Jackson (JSON serialization/deserialization) |
-| Reporting | Allure 2.29.0 + AspectJ 1.9.22.1 weaver |
-| Logging | SLF4J 2.0.16 + Logback 1.5.12 |
+| Concern              | Choice                                                   |
+|----------------------|----------------------------------------------------------|
+| Language             | Java 21 LTS                                              |
+| Build                | Maven (all versions centralized in `<properties>`)       |
+| Test runner          | TestNG 7.10.2 — parallel execution via `testng.xml`      |
+| Browser automation   | Selenium 4.54.0 + WebDriverManager 5.9.2                 |
+| Dependency injection | Spring Framework 6.2.2 (plain Spring, not Boot)          |
+| Assertions           | AssertJ 3.26.3 (fluent)                                  |
+| API testing          | REST Assured 5.4.0 + JSON Schema Validator 5.4.0         |
+| JSON handling        | Jackson (JSON serialization/deserialization)             |
+| Reporting            | Allure 2.29.0 + AspectJ 1.9.22.1 weaver                  |
+| Logging              | SLF4J 2.0.16 + Logback 1.5.12                            |
 | Backend verification | Spring JDBC 6.2.2 (`JdbcTemplate`) + embedded H2 2.3.232 |
 
 ## 🎯 Key Features
@@ -32,15 +32,15 @@ Target application under test: [the-internet.herokuapp.com](https://the-internet
 
 2. **Strict Page Object Model**
    Abstract `BasePage` owns all interaction primitives (explicit `WebDriverWait`,
-   `By` locators only). Concrete pages are Spring `@Component`s. Tests contain
-   **no raw locators** — only page method calls and AssertJ assertions.
+   `By` locators only). Concrete pages are Spring `@Component`s. Tests contain **no raw locators** — only page method
+   calls and AssertJ assertions.
    `By`-based locators re-query the DOM on every action, which is what makes
    stale-element retries viable.
 
 3. **Advanced workflows in `WebDriverUtils`**
    Alerts, iframe switching, multi-window handling, file upload via `sendKeys`,
-   stale-element retry loop. Window switching captures the original handle
-   *before* the click — waiting for a window-count increase loses races when the
+   stale-element retry loop. Window switching captures the original handle *before* the click — waiting for a
+   window-count increase loses races when the
    window opens instantly.
 
 4. **Failure evidence, automatically attached to Allure**
@@ -87,8 +87,8 @@ Target application under test: [the-internet.herokuapp.com](https://the-internet
 
 These cost real debugging time and are the interesting part of the framework:
 
-- **`ScopedProxyMode.TARGET_CLASS` does not guarantee CGLIB.** CGLIB proxies by
-  *subclassing*, and `WebDriver` is an interface — so Spring's `DefaultAopProxyFactory`
+- **`ScopedProxyMode.TARGET_CLASS` does not guarantee CGLIB.** CGLIB proxies by *subclassing*, and `WebDriver` is an
+  interface — so Spring's `DefaultAopProxyFactory`
   silently falls back to a **JDK dynamic proxy** implementing only the advised
   interfaces. Consequence: `(TakesScreenshot) driver` throws `ClassCastException`,
   because `TakesScreenshot` isn't on the proxy. The listener therefore **unwraps** the
@@ -100,8 +100,8 @@ These cost real debugging time and are the interesting part of the framework:
   `ITestListener.onTestFailure`.** Allure's own `AllureTestNg` listener also implements
   `ITestListener`, and in *its* `onTestFailure` it stops and writes the test case —
   closing the Allure context that `@Attachment` needs. Since TestNG 7.5, finish events
-  are dispatched in **reverse registration order**, so a custom listener can easily run
-  *after* the report context is closed (`Could not add attachment: no test is running`).
+  are dispatched in **reverse registration order**, so a custom listener can easily run *after* the report context is
+  closed (`Could not add attachment: no test is running`).
   `afterInvocation` runs inside the method-invocation pipeline: before any terminal
   listener event, and before `@AfterMethod` quits the driver. Deterministic and
   independent of listener ordering.
@@ -166,9 +166,11 @@ Generated output is never committed: target/, allure-results/, allure-report/,
 screenshots/, test-output/.
 
 ## 🚀 How to Run
+
 Requires Java 21 and Maven. The first run auto-downloads the matching ChromeDriver.
 API tests need no browser at all. Which test classes run is controlled by `testng.xml`
 (the suite is parallel at the method level).
+
 ```bash
 mvn clean test                                  # full suite (UI + API), parallel
 mvn test "-Dtest=LoginTests"                    # single UI class (quote args in PowerShell)
@@ -178,25 +180,29 @@ mvn test "-Dtest=AuthApiContractTests"          # API contract tests only
 
 Runtime settings live in `src/test/resources/config.properties` and can be overridden
 from the command line without editing the file:
+
 ```bash
 mvn test -Dbrowser=FIREFOX                      # CHROME (default) / FIREFOX / EDGE
-mvn test -DbaseUrl=https://staging.example.com  # point the suite at another environment
-mvn test -DdefaultTimeout=20                    # explicit-wait timeout, in seconds
+mvn test -Denv.base.url=https://staging.example.com  # point the suite at another environment
+mvn test -Denv.default.timeout=20                    # explicit-wait timeout, in seconds
 ```
 
 The API layer is configured the same way — mock credentials, URI template, token, and
 user id all come from `config.properties` (`api.mock.uri`, `api.mock.username`,
 `api.mock.password`, `api.mock.token`, `api.mock.userId`), and the suite can be pointed
 at a live API instead of the embedded mock:
+
 ```bash
 mvn test -Dapi.mock.enabled=false -Denv.base.url=https://api.example.com
 ```
 
 ## Allure report
+
 ```bash
 mvn allure:serve    # build + open report in browser, Ctrl+C to stop
 mvn allure:report   # generate static report into target/allure-report
 ```
+
 `@Step` / `@Attachment` require the AspectJ weaver, configured as a `-javaagent` in
 Surefire's `argLine` — without it the build stays green and the annotations are silent
 no-ops. Failures are grouped by `categories.json` (test defects vs product defects).
@@ -207,6 +213,7 @@ results directory when the Spring context starts, so the report always reflects 
 configuration actually used for that run.
 
 ## 🔗 End-to-End Verification Flow
+
 The suite verifies consistency across layers rather than isolated assertions. A UI login
 is checked against persisted backend state (`UI login → H2 audit-log insertion, asserted
 via JdbcTemplate`), and the authentication API is checked against its JSON Schema
@@ -214,6 +221,7 @@ contract on an embedded mock server. Together they show the UI action, the store
 and the API payload shape all agree.
 
 ## 📈 Roadmap
+
 - Dockerized headless execution + CI pipeline publishing Allure reports
 - Extend JSON Schema contracts to cover error and edge-case payloads
 

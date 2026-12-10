@@ -32,7 +32,9 @@ public class FileUploadTests extends BaseTest {
     @Story("Uploading a file displays the uploaded file name")
     @Severity(SeverityLevel.NORMAL)
     public void uploadFileUploadsGivenFile() throws IOException {
-        Path tempFile = Files.createTempFile("upload-", ".txt");
+        String prefix = "upload-";
+        String suffix = ".txt";
+        Path tempFile = Files.createTempFile(prefix, suffix);
         Files.writeString(tempFile, "hello from FileUpload test");
         fileUploadPage.uploadFile(tempFile);
         assertThat(fileUploadPage.getUploadedFileName())

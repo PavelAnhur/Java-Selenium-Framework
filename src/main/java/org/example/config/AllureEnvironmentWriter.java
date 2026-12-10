@@ -49,8 +49,8 @@ public class AllureEnvironmentWriter implements InitializingBean {
     public void write() {
         Map<String, String> environment = new LinkedHashMap<>();
         environment.put("browser", testProperties.getBrowser());
-        environment.put("baseUrl", testProperties.getBaseUrl());
-        environment.put("defaultTimeout", String.valueOf(testProperties.getDefaultTimeout()));
+        environment.put("env.base.url", testProperties.getBaseUrl());
+        environment.put("env.default.timeout", String.valueOf(testProperties.getDefaultTimeout()));
         environment.put("os", System.getProperty("os.name", "unknown"));
         environment.put("java.version", System.getProperty("java.version", "unknown"));
         Properties properties = new Properties();

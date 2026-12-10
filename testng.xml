@@ -3,12 +3,12 @@
 
     <test name="All Tests">
         <classes>
-            <!--            <class name="org.example.tests.ui.LoginTests"/>-->
-            <!--            <class name="org.example.tests.ui.FileUploadTests"/>-->
-            <!--            <class name="org.example.tests.ui.IFrameTests"/>-->
-            <!--            <class name="org.example.tests.ui.JavaScriptAlertsTests"/>-->
-            <!--            <class name="org.example.tests.ui.WindowsTests"/>-->
-            <!--            <class name="org.example.tests.ui.CheckBoxesTests"/>-->
+            <class name="org.example.tests.ui.LoginTests"/>
+            <class name="org.example.tests.ui.FileUploadTests"/>
+            <class name="org.example.tests.ui.IFrameTests"/>
+            <class name="org.example.tests.ui.JavaScriptAlertsTests"/>
+            <class name="org.example.tests.ui.WindowsTests"/>
+            <class name="org.example.tests.ui.CheckBoxesTests"/>
             <class name="org.example.tests.api.AuthApiContractTests"/>
         </classes>
     </test>

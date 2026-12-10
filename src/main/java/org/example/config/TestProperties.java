@@ -21,7 +21,7 @@ public class TestProperties {
     public TestProperties(
             @Value("${browser:CHROME}") String browser,
             @Value("${env.base.url:https://the-internet.herokuapp.com}") String baseUrl,
-            @Value("${defaultTimeout:10}") int defaultTimeout
+            @Value("${env.default.timeout:10}") int defaultTimeout
     ) {
         this.browser = browser;
         this.baseUrl = baseUrl;

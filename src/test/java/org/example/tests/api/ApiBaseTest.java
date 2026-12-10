@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.testng.AbstractTestNGSpringContextTests;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -21,6 +22,7 @@ import java.util.Map;
 
 @ContextConfiguration(classes = SpringConfig.class)
 @Listeners(TestListener.class)
+@TestPropertySource(locations = "classpath:config.properties")
 public abstract class ApiBaseTest extends AbstractTestNGSpringContextTests {
 
     protected static final Logger logger = LoggerFactory.getLogger(ApiBaseTest.class);
@@ -68,7 +70,11 @@ public abstract class ApiBaseTest extends AbstractTestNGSpringContextTests {
     }
 
     protected String getBaseUrl() {
-        return "%s:%d".formatted(apiMockUri, port);
+        if (mockEnabled) {
+            return "%s:%d".formatted(apiMockUri, port);
+        } else {
+            return liveBaseUrl;
+        }
     }
 
     private void connectToLiveApi() {

@@ -28,7 +28,8 @@ public class CheckBoxesTests extends BaseTest {
     @Story("Clicking the first checkbox with retry selects it")
     @Severity(SeverityLevel.NORMAL)
     public void clickFirstCheckboxWithRetrySelectsCheckbox() {
-        checkBoxesPage.clickFirstCheckboxWithRetry(3);
+        int maxRetries = 3;
+        checkBoxesPage.clickFirstCheckboxWithRetry(maxRetries);
         assertThat(checkBoxesPage.isFirstCheckboxSelected())
                 .as("Checkbox should be selected after the click")
                 .isTrue();

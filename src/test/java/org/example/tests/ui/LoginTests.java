@@ -9,10 +9,13 @@ import org.example.core.DbVerifier;
 import org.example.data.LoginDataProvider;
 import org.example.pages.LoginPage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.example.core.AuditAction.LOGIN_FAILURE;
+import static org.example.core.AuditAction.LOGIN_SUCCESS;
 import static org.example.data.LoginDataProvider.VALID_PASSWORD;
 import static org.example.data.LoginDataProvider.VALID_USERNAME;
 
@@ -20,6 +23,7 @@ import static org.example.data.LoginDataProvider.VALID_USERNAME;
 @Feature("Login")
 public class LoginTests extends BaseTest {
 
+    private static final int WITHIN_SECONDS = 5;
     @Autowired
     private LoginPage loginPage;
     @Autowired
@@ -47,15 +51,16 @@ public class LoginTests extends BaseTest {
         assertThat(loginPage.getFlashMessage())
                 .as("Flash message should confirm a successful login")
                 .contains("You logged into a secure area!");
-        dbVerifier.insertAuditLog(VALID_USERNAME, "LOGIN_SUCCESS");
-        boolean exists = dbVerifier.hasRecentAuditLog(VALID_USERNAME, "LOGIN_SUCCESS", 5);
+        dbVerifier.insertAuditLog(VALID_USERNAME, LOGIN_SUCCESS.getValue());
+        boolean exists = dbVerifier.hasRecentAuditLog(VALID_USERNAME, LOGIN_SUCCESS.getValue(), WITHIN_SECONDS);
         assertThat(exists)
                 .as("Audit log entry should exist in DB for user: %s", VALID_USERNAME)
                 .isTrue();
-        var entries = dbVerifier.getRecentEntries(5);
+        var entries = dbVerifier.getRecentEntries(WITHIN_SECONDS);
+        String logSnapshotName = "DB Audit Log Snapshot";
         io.qameta.allure.Allure.addAttachment(
-                "DB Audit Log Snapshot",
-                "text/plain",
+                logSnapshotName,
+                MediaType.TEXT_PLAIN_VALUE,
                 entries.toString()
         );
     }
@@ -68,7 +73,7 @@ public class LoginTests extends BaseTest {
         assertThat(loginPage.getFlashMessage())
                 .as("Flash message should describe the login failure")
                 .contains(expectedMessage);
-        boolean exists = dbVerifier.hasRecentAuditLog(username, "LOGIN_FAILURE", 5);
+        boolean exists = dbVerifier.hasRecentAuditLog(username, LOGIN_FAILURE.getValue(), WITHIN_SECONDS);
         assertThat(exists).isFalse();
     }
 }
