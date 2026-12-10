@@ -1,6 +1,7 @@
 package org.example.core;
 
 import io.qameta.allure.Step;
+import org.example.config.TestProperties;
 import org.openqa.selenium.By;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
@@ -21,9 +22,11 @@ public class WebDriverUtils {
     private static final Logger logger = LoggerFactory.getLogger(WebDriverUtils.class);
     @Autowired
     private WebDriver driver;
+    @Autowired
+    private TestProperties testProperties;
 
     private WebDriverWait getWait() {
-        return new WebDriverWait(driver, Duration.ofSeconds(10));
+        return new WebDriverWait(driver, Duration.ofSeconds(testProperties.getDefaultTimeout()));
     }
 
     @Step("Accept alert")

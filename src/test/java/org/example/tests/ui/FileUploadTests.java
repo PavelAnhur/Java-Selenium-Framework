@@ -20,6 +20,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Feature("File Upload")
 public class FileUploadTests extends BaseTest {
 
+    private static final String UPLOAD_DIR_PROPERTY = "upload.shared.dir";
+    private static final String UPLOAD_DIR_ENV = "UPLOAD_SHARED_DIR";
+    private static final String GRID_UPLOAD_DIR = "/app/upload-shared";
+
     @Autowired
     private FileUploadPage fileUploadPage;
 
@@ -32,8 +36,7 @@ public class FileUploadTests extends BaseTest {
     @Story("Uploading a file displays the uploaded file name")
     @Severity(SeverityLevel.NORMAL)
     public void uploadFileUploadsGivenFile() throws IOException {
-        Path sharedDir = Path.of("/app/upload-shared");
-        Files.createDirectories(sharedDir);
+        Path sharedDir = resolveUploadDir();
         String prefix = "upload-";
         String suffix = ".txt";
         Path sharedFile = Files.createTempFile(sharedDir, prefix, suffix);
@@ -42,5 +45,16 @@ public class FileUploadTests extends BaseTest {
         assertThat(fileUploadPage.getUploadedFileName())
                 .as("Uploaded file name should be displayed")
                 .isEqualTo(sharedFile.getFileName().toString());
+    }
+
+    private Path resolveUploadDir() throws IOException {
+        String configured = System.getProperty(UPLOAD_DIR_PROPERTY);
+        if (null == configured || configured.isBlank()) {
+            configured = System.getenv(UPLOAD_DIR_ENV);
+        }
+        if (null == configured || configured.isBlank()) {
+            configured = GRID_UPLOAD_DIR;
+        }
+        return Files.createDirectories(Path.of(configured));
     }
 }
