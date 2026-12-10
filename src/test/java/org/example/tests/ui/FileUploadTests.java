@@ -11,8 +11,10 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -41,6 +43,7 @@ public class FileUploadTests extends BaseTest {
         String suffix = ".txt";
         Path sharedFile = Files.createTempFile(sharedDir, prefix, suffix);
         Files.writeString(sharedFile, "hello from FileUpload test");
+        makeWorldReadableIfPosix(sharedFile);
         fileUploadPage.uploadFile(sharedFile);
         assertThat(fileUploadPage.getUploadedFileName())
                 .as("Uploaded file name should be displayed")
@@ -56,5 +59,11 @@ public class FileUploadTests extends BaseTest {
             configured = GRID_UPLOAD_DIR;
         }
         return Files.createDirectories(Path.of(configured));
+    }
+
+    private void makeWorldReadableIfPosix(Path file) throws IOException {
+        if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+            Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-r--r--"));
+        }
     }
 }
