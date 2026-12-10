@@ -17,15 +17,21 @@ public class TestProperties {
     private final String browser;
     private final String baseUrl;
     private final int defaultTimeout;
+    private final String seleniumGridUrl;
+    private final boolean seleniumHeadless;
 
     public TestProperties(
             @Value("${browser:CHROME}") String browser,
             @Value("${env.base.url:https://the-internet.herokuapp.com}") String baseUrl,
-            @Value("${env.default.timeout:10}") int defaultTimeout
+            @Value("${env.default.timeout:10}") int defaultTimeout,
+            @Value("${selenium.grid.url:}") String seleniumGridUrl,
+            @Value("${selenium.headless:false}") boolean seleniumHeadless
     ) {
         this.browser = browser;
         this.baseUrl = baseUrl;
         this.defaultTimeout = defaultTimeout;
+        this.seleniumGridUrl = seleniumGridUrl;
+        this.seleniumHeadless = seleniumHeadless;
     }
 
     public String getBrowser() {
@@ -38,5 +44,13 @@ public class TestProperties {
 
     public int getDefaultTimeout() {
         return defaultTimeout;
+    }
+
+    public String getSeleniumGridUrl() {
+        return seleniumGridUrl;
+    }
+
+    public boolean isSeleniumHeadless() {
+        return seleniumHeadless;
     }
 }

@@ -1,0 +1,49 @@
+services:
+  selenium-hub:
+    image: selenium/hub:${SELENIUM_GRID_VERSION:-4.27.0}
+    ports:
+      - "4444:4444"
+    environment:
+      SE_EVENT_BUS_HOST: selenium-hub
+      SE_EVENT_BUS_PUBLISH_PORT: 4442
+      SE_EVENT_BUS_SUBSCRIBE_PORT: 4443
+
+  chrome:
+    image: selenium/node-chrome:${SELENIUM_GRID_VERSION:-4.27.0}
+    depends_on:
+      - selenium-hub
+    environment:
+      SE_EVENT_BUS_HOST: selenium-hub
+      SE_EVENT_BUS_PUBLISH_PORT: 4442
+      SE_EVENT_BUS_SUBSCRIBE_PORT: 4443
+      SE_NODE_MAX_SESSIONS: 4
+    shm_size: 2gb
+    volumes:
+      - ./upload-shared:/app/upload-shared
+
+  firefox:
+    image: selenium/node-firefox:${SELENIUM_GRID_VERSION:-4.27.0}
+    depends_on:
+      - selenium-hub
+    environment:
+      SE_EVENT_BUS_HOST: selenium-hub
+      SE_EVENT_BUS_PUBLISH_PORT: 4442
+      SE_EVENT_BUS_SUBSCRIBE_PORT: 4443
+      SE_NODE_MAX_SESSIONS: 4
+    shm_size: 2gb
+    volumes:
+      - ./upload-shared:/app/upload-shared
+
+  tests:
+    build: .
+    depends_on:
+      - selenium-hub
+    command:
+      - test
+      - -Dselenium.grid.url=http://selenium-hub:4444/wd/hub
+      - -Dselenium.headless=${SELENIUM_HEADLESS:-true}
+      - -Dbrowser=${BROWSER:-CHROME}
+    volumes:
+      - ./target/allure-results:/app/target/allure-results
+      - ./screenshots:/app/screenshots
+      - ./upload-shared:/app/upload-shared

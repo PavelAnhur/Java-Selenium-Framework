@@ -1,0 +1,25 @@
+# Build output and generated artifacts — never sent to the Docker daemon
+target/
+allure-results/
+allure-report/
+screenshots/
+test-output/
+
+# VCS and IDE
+.git/
+.gitignore
+.idea/
+*.iml
+.vscode/
+
+# CI
+.github/
+
+# Docs
+README.md
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+upload-shared/

@@ -3,7 +3,6 @@ package org.example.config;
 import org.example.core.Browser;
 import org.example.core.WebDriverFactory;
 import org.openqa.selenium.WebDriver;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.CustomScopeConfigurer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -40,8 +39,11 @@ public class SpringConfig {
 
     @Bean
     @Scope(value = "thread", proxyMode = ScopedProxyMode.TARGET_CLASS)
-    public WebDriver webDriver(@Value("${browser:CHROME}") String browser) {
-        return WebDriverFactory.createDriver(Browser.fromString(browser));
+    public WebDriver webDriver(TestProperties testProperties) {
+        return WebDriverFactory.createDriver(
+                Browser.fromString(testProperties.getBrowser()),
+                testProperties.getSeleniumGridUrl(),
+                testProperties.isSeleniumHeadless());
     }
 
     @Bean

@@ -32,13 +32,15 @@ public class FileUploadTests extends BaseTest {
     @Story("Uploading a file displays the uploaded file name")
     @Severity(SeverityLevel.NORMAL)
     public void uploadFileUploadsGivenFile() throws IOException {
+        Path sharedDir = Path.of("/app/upload-shared");
+        Files.createDirectories(sharedDir);
         String prefix = "upload-";
         String suffix = ".txt";
-        Path tempFile = Files.createTempFile(prefix, suffix);
-        Files.writeString(tempFile, "hello from FileUpload test");
-        fileUploadPage.uploadFile(tempFile);
+        Path sharedFile = Files.createTempFile(sharedDir, prefix, suffix);
+        Files.writeString(sharedFile, "hello from FileUpload test");
+        fileUploadPage.uploadFile(sharedFile);
         assertThat(fileUploadPage.getUploadedFileName())
                 .as("Uploaded file name should be displayed")
-                .isEqualTo(tempFile.getFileName().toString());
+                .isEqualTo(sharedFile.getFileName().toString());
     }
 }
