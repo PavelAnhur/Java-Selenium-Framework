@@ -35,11 +35,40 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-m2-
 
+      - name: Cache Selenium Grid Images
+        uses: actions/cache@v4
+        id: docker-cache
+        with:
+          path: /tmp/docker-images.tar
+          key: selenium-grid-images-${{ hashFiles('docker-compose.yml') }}
+
+      - name: Load images from cache or pull
+        run: |
+          if [ -f /tmp/docker-images.tar ]; then
+            docker load -i /tmp/docker-images.tar
+          else
+            docker compose pull selenium-hub chrome firefox
+            docker save selenium/hub:4.27.0 selenium/node-chrome:4.27.0 selenium/node-firefox:4.27.0 -o /tmp/docker-images.tar
+          fi
+
       - name: Build and run tests via Docker Compose
         run: |
           docker compose up --abort-on-container-exit --exit-code-from tests
           echo "--- grid session check ---"
           docker compose logs tests | grep -i "RemoteWebDriver\|selenium-hub" || echo "no grid lines in tests logs"
+
+      - name: Run suite and diagnose upload-shared on live node
+        if: always()
+        run: |
+          docker compose up -d selenium-hub chrome tests
+          docker compose wait tests || true
+          echo "--- host upload-shared ---"
+          ls -la upload-shared || true
+          echo "--- node (chrome) sees /app/upload-shared ---"
+          docker compose exec -T chrome ls -la /app/upload-shared || true
+          echo "--- node (chrome) effective user ---"
+          docker compose exec -T chrome id || true
+          docker compose down -v --remove-orphans || true
 
       - name: Upload Allure results
         if: always()
