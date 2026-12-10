@@ -41,6 +41,14 @@ jobs:
           echo "--- grid session check ---"
           docker compose logs tests | grep -i "RemoteWebDriver\|selenium-hub" || echo "no grid lines in tests logs"
 
+      - name: Diagnose upload-shared visibility on node
+        if: always()
+        run: |
+          echo "--- host upload-shared ---"
+          ls -la upload-shared || true
+          echo "--- node (chrome) sees /app/upload-shared ---"
+          docker compose exec -T chrome ls -la /app/upload-shared || true
+
       - name: Upload Allure results
         if: always()
         uses: actions/upload-artifact@v4
